@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Attendance</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>Employee Attendance</h1>
+
+<table border="1" id="attendanceTable">
+
+<tr>
+<th>Employee ID</th>
+<th>Name</th>
+<th>Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+</table>
+<script>
+
+async function loadEmployees() {
+
+    const response = await fetch("http://localhost:3000/employees");
+
+    const employees = await response.json();
+
+    let table = document.getElementById("attendanceTable");
+
+    employees.forEach(emp => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${emp.employee_id}</td>
+            <td>${emp.name}</td>
+            <td>
+                <input type="date" id="date_${emp.employee_id}">
+            </td>
+            <td>
+                <select id="status_${emp.employee_id}">
+                    <option>Present</option>
+                    <option>Absent</option>
+                    <option>Leave</option>
+                </select>
+            </td>
+            <td>
+                <button onclick="saveAttendance('${emp.employee_id}')">Save</button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+}
+
+loadEmployees();
+async function saveAttendance(employee_id) {
+
+    const attendance_date = document.getElementById("date_" + employee_id).value;
+
+    const status = document.getElementById("status_" + employee_id).value;
+
+    const attendance = {
+        employee_id: employee_id,
+        attendance_date: attendance_date,
+        status: status
+    };
+
+    const response = await fetch("http://localhost:3000/attendance", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(attendance)
+    });
+
+    const result = await response.text();
+
+    alert(result);
+
+}
+
+</script>
+</body>
+</html>

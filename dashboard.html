@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div style="margin-bottom:20px;">
+    <a href="dashboard.html">Dashboard</a> |
+    <a href="index.html">Add Employee</a> |
+    <a href="employees.html">Employee List</a> |
+    <a href="attendance.html">Attendance</a> |
+    <a href="attendance_history.html">Attendance History</a> |
+    <a href="report.html">Attendance Report</a>
+</div>
+
+<h1>NADI Attendance Dashboard</h1>
+
+<h2>Total Employees :
+    <span id="totalEmployees">0</span>
+</h2>
+
+<h2>Present Today :
+    <span id="presentToday">0</span>
+</h2>
+
+<h2>Absent Today :
+    <span id="absentToday">0</span>
+</h2>
+
+
+<br>
+
+<a href="index.html">Add Employee</a>
+<br><br>
+
+<a href="employees.html">Employee List</a>
+<br><br>
+
+<a href="attendance.html">Attendance</a>
+<br><br>
+<br><br>
+
+<a href="report.html">Attendance Report</a>
+
+<h2>Recent Attendance</h2>
+
+<table border="1" id="recentAttendance">
+
+    <tr>
+        <th>Employee ID</th>
+        <th>Name</th>
+        <th>Status</th>
+    </tr>
+
+</table>
+
+<script>
+
+async function loadDashboard() {
+
+    // Total Employees
+    const empResponse = await fetch("http://localhost:3000/employees");
+    const employees = await empResponse.json();
+    document.getElementById("totalEmployees").innerHTML = employees.length;
+
+    // Attendance
+    const attResponse = await fetch("http://localhost:3000/attendance-history");
+    const attendance = await attResponse.json();
+
+    const today = new Date().toISOString().split("T")[0];
+
+    let present = 0;
+    let absent = 0;
+
+    attendance.forEach(record => {
+
+        const d = new Date(record.date);
+        d.setDate(d.getDate() + 1);
+
+        const recordDate = d.toISOString().split("T")[0];
+        console.log("DB Date:", recordDate);
+        console.log("Today:", today);
+
+        if (recordDate === today) {
+
+            if (record.status === "Present") {
+                present++;
+            }
+            else if (record.status === "Absent") {
+                absent++;
+            }
+
+        }
+
+    });
+
+    document.getElementById("presentToday").innerHTML = present;
+    document.getElementById("absentToday").innerHTML = absent;
+    const table = document.getElementById("recentAttendance");
+
+attendance.slice(-5).reverse().forEach(record => {
+
+    table.innerHTML += `
+    <tr>
+        <td>${record.employee_id}</td>
+        <td>${record.name}</td>
+        <td>${record.status}</td>
+    </tr>
+    `;
+
+});
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+
+</html>

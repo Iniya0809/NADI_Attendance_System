@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Edit Employee</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div style="margin-bottom:20px;">
+    <a href="dashboard.html">Dashboard</a> |
+    <a href="index.html">Add Employee</a> |
+    <a href="employees.html">Employee List</a> |
+    <a href="attendance.html">Attendance</a> |
+    <a href="attendance_history.html">Attendance History</a> |
+    <a href="report.html">Attendance Report</a>
+</div>
+
+    <h1>Edit Employee</h1>
+
+    <label>Employee ID</label><br>
+    <input type="text" id="employee_id" readonly><br><br>
+
+    <label>Name</label><br>
+    <input type="text" id="name"><br><br>
+
+    <label>Department</label><br>
+    <input type="text" id="department"><br><br>
+
+    <label>Designation</label><br>
+    <input type="text" id="designation"><br><br>
+    <button onclick="updateEmployee()">Update Employee</button>
+    
+
+    <script>
+
+        async function loadEmployee() {
+
+            const params = new URLSearchParams(window.location.search);
+
+            const id = params.get("id");
+
+            const response = await fetch("http://localhost:3000/employee/" + id);
+
+            const emp = await response.json();
+
+            document.getElementById("employee_id").value = emp.employee_id;
+            document.getElementById("name").value = emp.name;
+            document.getElementById("department").value = emp.department;
+            document.getElementById("designation").value = emp.designation;
+
+        }
+    
+    async function updateEmployee() {
+
+    const data = {
+
+        employee_id: document.getElementById("employee_id").value,
+        name: document.getElementById("name").value,
+        department: document.getElementById("department").value,
+        designation: document.getElementById("designation").value
+
+    };
+
+    const response = await fetch("http://localhost:3000/updateEmployee", {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify(data)
+
+    });
+
+    const result = await response.text();
+
+    alert(result);
+
+}
+    loadEmployee();
+
+    </script>
+
+</body>
+
+</html>

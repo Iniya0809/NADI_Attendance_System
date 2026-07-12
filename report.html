@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Attendance Report</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div style="margin-bottom:20px;">
+    <a href="dashboard.html">Dashboard</a> |
+    <a href="index.html">Add Employee</a> |
+    <a href="employees.html">Employee List</a> |
+    <a href="attendance.html">Attendance</a> |
+    <a href="attendance_history.html">Attendance History</a> |
+    <a href="report.html">Attendance Report</a>
+</div>
+
+<h1>Attendance Report</h1>
+
+<label>Employee ID :</label>
+<input type="text" id="employee_id">
+
+<button onclick="getReport()">Get Report</button>
+
+<br><br>
+
+<h2>Present : <span id="present">0</span></h2>
+
+<h2>Absent : <span id="absent">0</span></h2>
+
+<h2>Leave : <span id="leave">0</span></h2>
+
+<script>
+async function getReport() {
+
+    const id = document.getElementById("employee_id").value;
+
+    const response = await fetch("http://localhost:3000/report/" + id);
+
+    const report = await response.json();
+
+    let present = 0;
+    let absent = 0;
+    let leave = 0;
+
+    report.forEach(item => {
+
+        if (item.status === "Present") {
+            present = item.total;
+        }
+        else if (item.status === "Absent") {
+            absent = item.total;
+        }
+        else if (item.status === "Leave") {
+            leave = item.total;
+        }
+
+    });
+
+    document.getElementById("present").innerHTML = present;
+    document.getElementById("absent").innerHTML = absent;
+    document.getElementById("leave").innerHTML = leave;
+
+}
+</script>
+
+</body>
+</html>

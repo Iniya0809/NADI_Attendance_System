@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee List</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div style="margin-bottom:20px;">
+    <a href="dashboard.html">Dashboard</a> |
+    <a href="index.html">Add Employee</a> |
+    <a href="employees.html">Employee List</a> |
+    <a href="attendance.html">Attendance</a> |
+    <a href="attendance_history.html">Attendance History</a> |
+    <a href="report.html">Attendance Report</a>
+</div>
+
+<h1>Employee Details</h1>
+<table border="1" id="employeeTable">
+
+<tr>
+    <th>Employee ID</th>
+    <th>Name</th>
+    <th>Department</th>
+    <th>Designation</th>
+    <th>Action</th>
+</tr>
+
+</table>
+<script>
+
+async function loadEmployees(){
+
+    const response = await fetch("http://localhost:3000/employees");
+
+    const employees = await response.json();
+    console.log(employees);
+
+    let table = document.getElementById("employeeTable");
+
+    employees.forEach(emp => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${emp.employee_id}</td>
+            <td>${emp.name}</td>
+            <td>${emp.department}</td>
+            <td>${emp.designation}</td>
+            <td>
+                <button onclick="editEmployee('${emp.employee_id}')">Edit</button>
+
+                <button onclick="deleteEmployee('${emp.employee_id}')">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+}
+
+loadEmployees();
+function editEmployee(id) {
+
+    window.location.href = "edit_employee.html?id=" + id;
+
+}
+async function deleteEmployee(id) {
+
+    if(confirm("Are you sure?")){
+
+        const response = await fetch("http://localhost:3000/deleteEmployee/" + id, {
+
+            method: "DELETE"
+
+        });
+
+        const result = await response.text();
+
+        alert(result);
+
+        location.reload();
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance History</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div style="margin-bottom:20px;">
+    <a href="dashboard.html">Dashboard</a> |
+    <a href="index.html">Add Employee</a> |
+    <a href="employees.html">Employee List</a> |
+    <a href="attendance.html">Attendance</a> |
+    <a href="attendance_history.html">Attendance History</a> |
+    <a href="report.html">Attendance Report</a>
+</div>
+
+    <h1>Attendance History</h1>
+    <label>Select Date:</label>
+
+    <input type="date" id="searchDate">
+
+    <button onclick="searchAttendance()">Search</button>
+
+    <br><br>
+
+    <table border="1" id="historyTable">
+
+        <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+
+    </table>
+<script>
+
+async function loadAttendance() {
+
+    const response = await fetch("http://localhost:3000/attendance-history");
+
+    const attendance = await response.json();
+    console.log(attendance);
+
+    let table = document.getElementById("historyTable");
+
+    attendance.forEach(record => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${record.employee_id}</td>
+            <td>${record.name}</td>
+            <td>${new Date(record.date).toLocaleDateString("en-GB")}</td>
+            <td>${record.status}</td>
+        </tr>
+        `;
+
+    });
+
+}
+
+loadAttendance();
+async function searchAttendance() {
+
+    const selectedDate = document.getElementById("searchDate").value;
+
+    const response = await fetch("http://localhost:3000/attendance-history");
+
+    const attendance = await response.json();
+
+    let table = document.getElementById("historyTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+    `;
+
+    console.log(attendance);
+    attendance.forEach(record => {
+
+        const recordDate = new Date(record.date)
+            .toLocaleDateString("en-CA");
+        
+        console.log("DB:", recordDate);
+        console.log("Selected:", selectedDate);
+
+        if(recordDate === selectedDate){
+
+            table.innerHTML += `
+            <tr>
+                <td>${record.employee_id}</td>
+                <td>${record.name}</td>
+                <td>${new Date(record.date).toLocaleDateString("en-GB")}</td>
+                <td>${record.status}</td>
+            </tr>
+            `;
+        }
+
+    });
+
+}
+
+</script>
+</body>
+</html>
